@@ -13,3 +13,49 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model User {
+  id              String       @id @default(cuid())
+  username        String?      @unique
+  email           String?      @unique
+  photoUrl        String?      @default("")
+  password        String?
+  name            String?      @default("")
+  expenses        Expense[]
+  provider        String       @default("credentials") // "credentials" | "google"
+  settlementsFrom Settlement[] @relation("SettlementFrom")
+  settlementsTo   Settlement[] @relation("SettlementTo")
+  createdAt       DateTime     @default(now())
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  userId      String
+  amount      Float
+  description String
+  categoryId  String
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+  category    Category @relation(fields: [categoryId], references: [id])
+  evidenceUrl String
+}
+
+model Category {
+  id   String @id @default(cuid())
+  name String
+
+  Expense Expense[]
+}
+
+model Settlement {
+  id         String   @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  amount     Float
+  month      Int
+  year       Int
+  createdAt  DateTime @default(now())
+
+  fromUser User @relation("SettlementFrom", fields: [fromUserId], references: [id])
+  toUser   User @relation("SettlementTo", fields: [toUserId], references: [id])
+}
